@@ -1246,6 +1246,10 @@ function describeError(error: unknown): string {
   return typeof message === "string" ? message : String(error);
 }
 
+// OpenCode passes its own title-generation request to this hook. Leave the
+// result unset so its configured title model can summarize the conversation.
+const TITLE_REQUEST_PREFIXES = ["here is the first message of the conversation:", "here is the conversation so far:"];
+
 /**
  * First meaningful line of a prompt, collapsed to a title-sized string.
  * Returns undefined when the prompt carries no usable text, which leaves the
@@ -1257,6 +1261,10 @@ function titleFromPrompt(prompt: string): string | undefined {
     .map((l) => l.replace(/^[\s#>*+-]+/, "").trim())
     .find((l) => l.length > 0);
   if (!line) return undefined;
+  const normalized = line.toLowerCase();
+  if (TITLE_REQUEST_PREFIXES.some((prefix) => normalized.startsWith(prefix))) {
+    return undefined;
+  }
   const title = line.length > 72 ? `${line.slice(0, 69).trimEnd()}...` : line;
   return title.length > 0 ? title : undefined;
 }

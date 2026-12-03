@@ -435,6 +435,46 @@ describe("opencode v2 plugin surface", () => {
       expect(event.result).toBe(`${"x".repeat(69)}...`);
     });
 
+    it("leaves result unset for OpenCode's initial title request", async () => {
+      const h = makeCtx();
+      await mod.default.setup(h.ctx);
+      const event = titleEvent([
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Here is the first message of the conversation:\n\n<message>\nhello!\n</message>\n\nReply with only the title.",
+            },
+          ],
+        },
+      ]);
+
+      await h.hooks["session.title"](event);
+
+      expect(event.result).toBeUndefined();
+    });
+
+    it("leaves result unset for OpenCode's title regeneration request", async () => {
+      const h = makeCtx();
+      await mod.default.setup(h.ctx);
+      const event = titleEvent([
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Here is the conversation so far:\n\n<conversation>\nUser: hello!\n</conversation>\n\nCurrent title: Greeting\nReply with only a different title.",
+            },
+          ],
+        },
+      ]);
+
+      await h.hooks["session.title"](event);
+
+      expect(event.result).toBeUndefined();
+    });
+
     // Fail-safe contract: an empty prompt must leave `result` unset so the
     // host runs its own request. The hook may save work, never break naming.
     it("leaves result unset when no user text exists", async () => {
